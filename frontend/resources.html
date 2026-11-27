@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Resources — StudySaathi v3</title>
+<link rel="stylesheet" href="assets/css/main.css">
+<link rel="stylesheet" href="assets/css/features.css">
+<style>
+.res-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r-lg);padding:20px;transition:var(--trans);}
+.res-card:hover{border-color:var(--border2);transform:translateY(-2px);box-shadow:var(--shadow);}
+.res-icon{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1.3rem;margin-bottom:14px;flex-shrink:0;}
+.res-tag{display:inline-flex;align-items:center;padding:2px 9px;border-radius:20px;font-size:.68rem;font-weight:700;}
+.res-link{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:var(--r-sm);border:1px solid var(--border);margin-bottom:6px;transition:var(--trans);cursor:pointer;}
+.res-link:hover{border-color:var(--teal);background:rgba(0,201,167,.04);}
+.res-link-icon{font-size:1rem;flex-shrink:0;}
+.res-link-title{flex:1;font-size:.86rem;font-weight:500;}
+.res-link-type{font-size:.72rem;color:var(--text2);}
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <header class="topbar"></header>
+  <nav class="sidebar"></nav>
+  <main class="main">
+    <div class="page-header">
+      <div><div class="page-title">📦 Resource Hub</div><div class="page-sub">Notes, formula sheets, books, videos, and practice sets for every subject</div></div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchTab('all',this)">All Resources</button>
+      <button class="tab-btn" onclick="switchTab('notes',this)">📓 Notes</button>
+      <button class="tab-btn" onclick="switchTab('formula',this)">📐 Formula Sheets</button>
+      <button class="tab-btn" onclick="switchTab('videos',this)">🎥 Videos</button>
+      <button class="tab-btn" onclick="switchTab('books',this)">📚 Books</button>
+      <button class="tab-btn" onclick="switchTab('practice',this)">✍️ Practice Sets</button>
+    </div>
+
+    <div class="filter-row">
+      <span class="fpill active" onclick="filterByExam('',this)">All Exams</span>
+      <span class="fpill" onclick="filterByExam('GATE',this)">GATE</span>
+      <span class="fpill" onclick="filterByExam('JEE',this)">JEE</span>
+      <span class="fpill" onclick="filterByExam('NEET',this)">NEET</span>
+      <span class="fpill" onclick="filterByExam('UPSC',this)">UPSC</span>
+    </div>
+
+    <div class="tab-pane active" id="tab-all">
+      <div id="res-all"></div>
+    </div>
+    <div class="tab-pane" id="tab-notes"><div id="res-notes"></div></div>
+    <div class="tab-pane" id="tab-formula"><div id="res-formula"></div></div>
+    <div class="tab-pane" id="tab-videos"><div id="res-videos"></div></div>
+    <div class="tab-pane" id="tab-books"><div id="res-books"></div></div>
+    <div class="tab-pane" id="tab-practice"><div id="res-practice"></div></div>
+
+    <footer class="page-footer">Copyright © Manas Kumar Mishra. All rights reserved.</footer>
+  </main>
+</div>
+
+<script src="assets/js/core.js"></script>
+<script src="assets/js/sidebar.js"></script>
+<script>
+if(!requireAuth())throw"";
+injectShell("resources.html");
+
+// ── Resource data ─────────────────────────────────────────────
+const RESOURCES = [
+  // GATE
+  {id:1,title:"GATE CS Algorithms — Complete Notes",subject:"Algorithms",exam:"GATE",type:"notes",icon:"📓",color:"rgba(61,90,241,.12)",desc:"Sorting, searching, graph algorithms, DP — with time complexity cheat sheet",url:"#"},
+  {id:2,title:"GATE Mathematics Formula Sheet",subject:"Engineering Mathematics",exam:"GATE",type:"formula",icon:"📐",color:"rgba(0,201,167,.12)",desc:"Calculus, Linear Algebra, Probability — all formulas on one page",url:"#"},
+  {id:3,title:"GATE DBMS Quick Revision Notes",subject:"DBMS",exam:"GATE",type:"notes",icon:"📓",color:"rgba(61,90,241,.12)",desc:"Normalization, SQL, Transactions, Indexing — exam-focused",url:"#"},
+  {id:4,title:"GATE OS Important Questions",subject:"Operating Systems",exam:"GATE",type:"practice",icon:"✍️",color:"rgba(168,85,247,.12)",desc:"Scheduling, Deadlocks, Memory Management — 50 important questions",url:"#"},
+  {id:5,title:"NPTEL Computer Networks Video Lectures",subject:"Computer Networks",exam:"GATE",type:"videos",icon:"🎥",color:"rgba(249,115,22,.12)",desc:"IIT Bombay lectures on OSI, TCP/IP, Routing protocols",url:"https://nptel.ac.in"},
+  {id:6,title:"Introduction to Algorithms (CLRS)",subject:"Algorithms",exam:"GATE",type:"books",icon:"📚",color:"rgba(34,197,94,.12)",desc:"Cormen, Leiserson, Rivest, Stein — the definitive algorithm textbook",url:"#"},
+  // JEE
+  {id:7,title:"JEE Physics — Mechanics Formula Sheet",subject:"Physics",exam:"JEE",type:"formula",icon:"📐",color:"rgba(0,201,167,.12)",desc:"All mechanics formulas: kinematics, Newton's laws, work-energy, rotational motion",url:"#"},
+  {id:8,title:"JEE Organic Chemistry Reaction Chart",subject:"Chemistry",exam:"JEE",type:"formula",icon:"📐",color:"rgba(0,201,167,.12)",desc:"Named reactions, reagents, mechanisms — visual cheat sheet",url:"#"},
+  {id:9,title:"JEE Mathematics — Calculus Notes",subject:"Mathematics",exam:"JEE",type:"notes",icon:"📓",color:"rgba(61,90,241,.12)",desc:"Limits, Derivatives, Integration, Differential Equations with solved examples",url:"#"},
+  {id:10,title:"JEE Advanced 10-Year Solved Papers",subject:"All Subjects",exam:"JEE",type:"practice",icon:"✍️",color:"rgba(168,85,247,.12)",desc:"2014–2023 solved papers with detailed solutions",url:"#"},
+  {id:11,title:"HC Verma — Concepts of Physics",subject:"Physics",exam:"JEE",type:"books",icon:"📚",color:"rgba(34,197,94,.12)",desc:"Volume 1 & 2 — the most recommended JEE Physics book",url:"#"},
+  {id:12,title:"Khan Academy Physics Video Series",subject:"Physics",exam:"JEE",type:"videos",icon:"🎥",color:"rgba(249,115,22,.12)",desc:"Clear explanations of mechanics, thermodynamics, electromagnetism",url:"https://khanacademy.org"},
+  // UPSC
+  {id:13,title:"UPSC Polity — Laxmikant Summary Notes",subject:"Polity",exam:"UPSC",type:"notes",icon:"📓",color:"rgba(61,90,241,.12)",desc:"Chapter-wise notes from M. Laxmikant — Constitution, Preamble, Parliament",url:"#"},
+  {id:14,title:"UPSC Geography — NCERT Summary",subject:"Geography",exam:"UPSC",type:"notes",icon:"📓",color:"rgba(61,90,241,.12)",desc:"Physical and Human Geography — consolidated from NCERT 11th & 12th",url:"#"},
+  {id:15,title:"UPSC Current Affairs Monthly Compilation",subject:"Current Affairs",exam:"UPSC",type:"practice",icon:"✍️",color:"rgba(168,85,247,.12)",desc:"Monthly current affairs PDF with MCQs — updated regularly",url:"#"},
+  {id:16,title:"UPSC Previous Year Prelims Analysis",subject:"GS Paper 1",exam:"UPSC",type:"formula",icon:"📐",color:"rgba(0,201,167,.12)",desc:"Topic-wise question frequency from 2010–2023 Prelims papers",url:"#"},
+  // NEET
+  {id:17,title:"NEET Biology — NCERT Line by Line",subject:"Biology",exam:"NEET",type:"notes",icon:"📓",color:"rgba(61,90,241,.12)",desc:"Complete NCERT Biology notes — every important line highlighted",url:"#"},
+  {id:18,title:"NEET Chemistry Formula Booklet",subject:"Chemistry",exam:"NEET",type:"formula",icon:"📐",color:"rgba(0,201,167,.12)",desc:"Organic, Inorganic, Physical Chemistry — all formulas consolidated",url:"#"},
+  {id:19,title:"NEET Biology Chapter-wise MCQs",subject:"Biology",exam:"NEET",type:"practice",icon:"✍️",color:"rgba(168,85,247,.12)",desc:"5000+ MCQs chapter-wise with NCERT line references",url:"#"},
+  {id:20,title:"NCERT Exemplar — Chemistry Solutions",subject:"Chemistry",exam:"NEET",type:"books",icon:"📚",color:"rgba(34,197,94,.12)",desc:"NCERT Exemplar problems and solutions for Chemistry",url:"#"},
+];
+
+let currentExamFilter = "";
+let currentType = "all";
+
+function renderResources(resources){
+  const grouped = {};
+  resources.forEach(r=>{
+    if(!grouped[r.subject])grouped[r.subject]=[];
+    grouped[r.subject].push(r);
+  });
+  const typeColors={notes:"rgba(61,90,241,.12)",formula:"rgba(0,201,167,.12)",videos:"rgba(249,115,22,.12)",books:"rgba(34,197,94,.12)",practice:"rgba(168,85,247,.12)"};
+  const typeBadge={notes:"b-indigo",formula:"b-teal",videos:"b-orange",books:"b-green",practice:"b-purple"};
+  if(!resources.length)return emptyHTML("📦","No resources match your filter.");
+  return Object.entries(grouped).map(([subj,items])=>`
+    <div style="margin-bottom:22px">
+      <div style="font-family:'Syne',sans-serif;font-weight:700;font-size:1rem;margin-bottom:12px;display:flex;align-items:center;gap:10px">
+        ${subj} <span class="badge b-muted">${items.length}</span>
+      </div>
+      <div class="ga">
+        ${items.map(r=>`
+          <div class="res-card">
+            <div class="res-icon" style="background:${typeColors[r.type]||'var(--surface)'}">${r.icon}</div>
+            <div style="font-family:'Syne',sans-serif;font-weight:700;font-size:.9rem;margin-bottom:6px">${r.title}</div>
+            <div style="font-size:.82rem;color:var(--text2);line-height:1.55;margin-bottom:12px">${r.desc}</div>
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+              <span class="badge ${typeBadge[r.type]||'b-muted'}">${r.type}</span>
+              <span class="badge b-muted">${r.exam}</span>
+            </div>
+            <a href="${r.url}" target="${r.url==='#'?'_self':'_blank'}" class="btn btn-ghost btn-sm btn-full" style="margin-top:12px">
+              ${r.url==='#'?'📥 Download':'🔗 Open Resource'}
+            </a>
+          </div>`).join("")}
+      </div>
+    </div>`).join("");
+}
+
+function applyFilters(){
+  let filtered = RESOURCES;
+  if(currentExamFilter) filtered=filtered.filter(r=>r.exam===currentExamFilter);
+  if(currentType!=="all") filtered=filtered.filter(r=>r.type===currentType);
+
+  document.getElementById("res-all").innerHTML=renderResources(filtered);
+  ["notes","formula","videos","books","practice"].forEach(t=>{
+    const el=document.getElementById("res-"+t);
+    if(el)el.innerHTML=renderResources(filtered.filter(r=>r.type===t));
+  });
+}
+
+function switchTab(tab,btn){
+  currentType=tab;
+  document.querySelectorAll(".tab-btn").forEach(b=>b.classList.remove("active"));btn.classList.add("active");
+  document.querySelectorAll(".tab-pane").forEach(p=>p.classList.remove("active"));
+  document.getElementById("tab-"+tab).classList.add("active");
+  applyFilters();
+}
+
+function filterByExam(exam,pill){
+  currentExamFilter=exam;
+  document.querySelectorAll(".fpill").forEach(p=>p.classList.remove("active"));pill.classList.add("active");
+  applyFilters();
+}
+
+applyFilters();
+</script>
+</body>
+</html>
